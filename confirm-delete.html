@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CarBootFinder — Confirm Account Deletion</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #f5f5f5;
+    color: #1a1a1a;
+    margin: 0;
+    padding: 24px;
+    display: flex;
+    justify-content: center;
+  }
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 32px;
+    max-width: 480px;
+    width: 100%;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    text-align: center;
+  }
+  h1 {
+    font-size: 22px;
+    margin-top: 0;
+  }
+  #result {
+    margin-top: 16px;
+    padding: 14px;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+  #result.success {
+    background: #e8f5e9;
+    color: #1b5e20;
+  }
+  #result.error {
+    background: #fde8e8;
+    color: #8a1c1c;
+  }
+  #result.loading {
+    background: #eeeeee;
+    color: #444;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>CarBootFinder account deletion</h1>
+    <div id="result" class="loading">Processing your request...</div>
+  </div>
+
+<script>
+  const resultEl = document.getElementById('result');
+  const params = new URLSearchParams(window.location.search);
+  const token = params.get('token');
+
+  async function run() {
+    if (!token) {
+      resultEl.textContent = 'This link is invalid or has expired.';
+      resultEl.className = 'error';
+      return;
+    }
+    try {
+      const res = await fetch('https://n8n.sabflow.com/webhook/delete-account-confirm?token=' + encodeURIComponent(token), {
+        method: 'GET'
+      });
+      const data = await res.json();
+      resultEl.textContent = data.message || 'Something went wrong.';
+      resultEl.className = (data.message && data.message.toLowerCase().includes('deleted')) ? 'success' : 'error';
+    } catch (err) {
+      resultEl.textContent = 'Something went wrong. Please try again later.';
+      resultEl.className = 'error';
+    }
+  }
+
+  run();
+</script>
+</body>
+</html>
