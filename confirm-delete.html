@@ -27,6 +27,20 @@
     font-size: 22px;
     margin-top: 0;
   }
+  button {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+    background: #b00020;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  button:disabled {
+    background: #ccc;
+  }
   #result {
     margin-top: 16px;
     padding: 14px;
@@ -50,7 +64,9 @@
 <body>
   <div class="card">
     <h1>CarBootFinder account deletion</h1>
-    <div id="result" class="loading">Processing your request...</div>
+    <p id="intro">This permanently deletes your account and all your data. This cannot be undone.</p>
+    <button id="confirmBtn" type="button">Yes, delete my account</button>
+    <div id="result" hidden></div>
   </div>
 
 <script>
@@ -58,12 +74,24 @@
   const params = new URLSearchParams(window.location.search);
   const token = params.get('token');
 
+  const btn = document.getElementById('confirmBtn');
+  const intro = document.getElementById('intro');
+
+  function show() {
+    btn.hidden = true;
+    intro.hidden = true;
+    resultEl.hidden = false;
+  }
+
   async function run() {
     if (!token) {
       resultEl.textContent = 'This link is invalid or has expired.';
       resultEl.className = 'error';
+      show();
       return;
     }
+    btn.disabled = true;
+    btn.textContent = 'Deleting...';
     try {
       const res = await fetch('https://n8n.sabflow.com/webhook/delete-account-confirm?token=' + encodeURIComponent(token), {
         method: 'GET'
@@ -75,9 +103,11 @@
       resultEl.textContent = 'Something went wrong. Please try again later.';
       resultEl.className = 'error';
     }
+    show();
   }
 
-  run();
+  btn.addEventListener('click', run);
+  if (!token) run();
 </script>
 </body>
 </html>
