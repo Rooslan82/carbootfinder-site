@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CarBootFinder - Email confirmation</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 420px; margin: 64px auto; padding: 0 24px; text-align: center; color: #222; }
+  </style>
+</head>
+<body>
+  <h1 id="title">Email confirmed</h1>
+  <p id="text">Your CarBootFinder account is ready. Go back to the app and sign in.</p>
+  <script>
+    // Supabase appends #error=... when the link is invalid or expired
+    const params = new URLSearchParams(location.hash.slice(1));
+    if (params.get('error')) {
+      document.getElementById('title').textContent = 'Link not valid';
+      document.getElementById('text').textContent =
+        'This link has expired or was already used. Try signing in to the app.';
+    }
+    history.replaceState(null, '', location.pathname);
+  </script>
+</body>
+</html>
