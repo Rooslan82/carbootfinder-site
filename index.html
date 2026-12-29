@@ -83,10 +83,34 @@
     color: #8a1c1c;
     display: block;
   }
+  #sent {
+    text-align: center;
+  }
+  #sent .icon {
+    font-size: 56px;
+    line-height: 1;
+  }
+  #sent h1 {
+    font-size: 26px;
+    color: #1b5e20;
+    margin: 16px 0;
+  }
+  #sent .note {
+    color: #555;
+    font-size: 14px;
+  }
 </style>
 </head>
 <body>
   <div class="card">
+    <div id="sent" hidden>
+      <div class="icon" aria-hidden="true">&#9993;</div>
+      <h1>Please check your email</h1>
+      <p><strong>To complete the deletion of your account, please confirm your request using the link we have sent to your email address.</strong></p>
+      <p class="note">The email is sent only if an account is registered with this address. The link is valid for one hour. If you do not see the message, please check your spam folder.</p>
+    </div>
+
+    <div id="request">
     <h1>Delete your CarBootFinder account</h1>
     <p>Deleting your account will permanently remove:</p>
     <ul>
@@ -105,6 +129,7 @@
     </form>
 
     <div id="result"></div>
+    </div>
   </div>
 
 <script>
@@ -127,10 +152,11 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email })
       });
-      const data = await res.json();
-      result.textContent = data.message || 'Request sent.';
-      result.className = 'success';
-      form.style.display = 'none';
+      if (!res.ok) throw new Error('Request failed');
+      await res.json();
+      document.getElementById('request').hidden = true;
+      document.getElementById('sent').hidden = false;
+      window.scrollTo(0, 0);
     } catch (err) {
       result.textContent = 'Something went wrong. Please try again later.';
       result.className = 'error';
