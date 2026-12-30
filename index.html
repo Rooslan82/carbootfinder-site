@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CarBootFinder — Delete Account</title>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <style>
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
@@ -58,6 +59,9 @@
     width: 1px;
     height: 1px;
     overflow: hidden;
+  }
+  .cf-turnstile {
+    margin-top: 16px;
   }
   button {
     margin-top: 20px;
@@ -137,7 +141,12 @@
         <label for="website">Website</label>
         <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
       </div>
-      <button type="submit" id="submitBtn">Send deletion link</button>
+      <div class="cf-turnstile"
+           data-sitekey="0x4AAAAAAHIvF6qlncOHBeVc"
+           data-callback="onTurnstileSolved"
+           data-expired-callback="onTurnstileExpired"
+           data-error-callback="onTurnstileExpired"></div>
+      <button type="submit" id="submitBtn" disabled>Send deletion link</button>
     </form>
 
     <div id="result"></div>
@@ -148,6 +157,17 @@
   const form = document.getElementById('deleteForm');
   const result = document.getElementById('result');
   const submitBtn = document.getElementById('submitBtn');
+
+  // Submit button stays disabled until Turnstile confirms the visitor is
+  // (most likely) human; it re-disables if that check expires (~5 minutes).
+  function onTurnstileSolved() {
+    submitBtn.disabled = false;
+  }
+  function onTurnstileExpired() {
+    submitBtn.disabled = true;
+  }
+  window.onTurnstileSolved = onTurnstileSolved;
+  window.onTurnstileExpired = onTurnstileExpired;
 
   form.addEventListener('submit', async function (e) {
     e.preventDefault();
@@ -164,6 +184,9 @@
       return;
     }
 
+    const turnstileField = document.querySelector('[name="cf-turnstile-response"]');
+    const turnstileToken = turnstileField ? turnstileField.value : '';
+
     submitBtn.disabled = true;
     submitBtn.textContent = 'Sending...';
     result.className = '';
@@ -172,7 +195,7 @@
       const res = await fetch('https://n8n.sabflow.com/webhook/delete-account-request', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email })
+        body: JSON.stringify({ email: email, turnstileToken: turnstileToken })
       });
       if (!res.ok) throw new Error('Request failed');
       await res.json();
